@@ -119,7 +119,7 @@ async function playerAct(action, body={}, visibleHint=false) {
   const initial=game, route=routeRevision;
   await work(async()=>{
     try{
-      let result=await request("/"+initial.id+"/"+action,{token:initial.token,...body});
+      let result=await request("/"+initial.id+"/"+action,{token:initial.token,...(action==="hint"?{adaptive:true}:{}),...body});
       if(route!==routeRevision)return;
       if(visibleHint && result.proposal?.status==="pending" && result.proposal.level<3){
         result=await request("/"+initial.id+"/review",{token:result.token,decision:"reveal"});
@@ -153,6 +153,7 @@ function assistantView(data,finished){
     const level=proposal.hint.level;
     answer.append(el("span",["","一级 · 方向","二级 · 线索","三级 · 解法"][level],"answer-label"),el("p",proposal.hint.text));
     if(proposal.nextLevel)answer.append(primaryButton("更具体一点",()=>playerAct("hint",{more:true},true),"player-primary","arrow"));
+    if (proposal.trace?.adaptive?.considered.length > 1) answer.append(primaryButton("换一个方向",()=>playerAct("hint",{level:proposal.hint.level,alternate:true},true),"player-secondary"));
     const labels={helpful:"已记录 · 有帮助",unhelpful:"已记录 · 没帮助"};
     answer.append(proposal.feedback?el("small",labels[proposal.feedback],"hint-votes"):
       section("hint-votes",primaryButton("有帮助",()=>playerAct("feedback",{rating:"helpful"}),"text-button"),
@@ -164,6 +165,22 @@ function assistantView(data,finished){
       primaryButton("给我一点线索",()=>playerAct("hint",{level:1},true),"player-primary","spark"));
   }
   panel.append(answer);
+  if (!finished && proposal?.status !== "pending") {
+    const question = field("想问什么？", "", 300);
+    panel.append(section("recent-play", question.wrapper, primaryButton("询问助手", () => playerAct("hint", { level: 1, text: question.input.value }, true), "player-secondary")));
+  }
+  if (proposal?.trace?.adaptive && proposal.hint) {
+    const reasons = { intent: "匹配你的问题", alternate: "切换同级提示", memory: "参考之前的提示反馈", state: "匹配当前状态" };
+    panel.append(el("small", "选择依据 · " + reasons[proposal.trace.adaptive.reason], "hint-votes"));
+  }
+  if (data.memory) {
+    const mem = data.memory;
+    const profile = section("recent-play", el("h3", "本机玩家记忆"),
+      el("p", `求助 ${mem.requests} 次 · 完成 ${mem.wins} 场 · 提示好评 ${mem.helpful} 次`),
+      el("small", mem.preferredLevel ? `最常查看 ${mem.preferredLevel} 级提示` : "开始试玩后积累偏好"),
+      primaryButton("清除记忆", () => { if (window.confirm("清除该游戏的自适应记忆？试玩记录仍会保留。")) void playerAct("forget-memory"); }, "text-button"));
+    panel.append(profile);
+  }
   const facts=data.events.filter(e=>e.kind==="action"||e.kind==="reset").slice(-3).reverse();
   if(facts.length)panel.append(section("recent-play",el("h3","最近操作"),...facts.map(e=>section("recent-entry",lobbyIcon("check",13),el("span",e.label)))));
   return panel;

@@ -12,7 +12,7 @@ const navigation = document.getElementById("navigation");
 const notice = document.getElementById("notice");
 const pages = {
   design: "反馈设计台", insights: "批次洞察", home: "项目工作台", sessions: "试玩会话", report: "诊断报告",
-  hints: "提示调试", repro: "复现卡", compare: "版本对比",
+  hints: "提示调试", autoplay: "自动试玩", repro: "复现卡", compare: "版本对比",
 };
 let projects = [], sessions = [], report, reproduction, comparison, game;
 let page = "home", projectId = "escape", selectedEvent = 0, filter = "all", shown = 40;
@@ -222,15 +222,16 @@ function render() {
     if (key === page) link.setAttribute("aria-current", "page");
     return link;
   }));
-  const views = { designView, insightsView, home, sessionsView, reportView, hintsView, reproView, compareView };
+  const views = { designView, insightsView, home, sessionsView, reportView, hintsView, autoplayView, reproView, compareView };
   screen.replaceChildren(...views[{ design:"designView", insights:"insightsView", home: "home", sessions: "sessionsView", report: "reportView",
-    hints: "hintsView", repro: "reproView", compare: "compareView" }[page]]());
+    hints: "hintsView", autoplay: "autoplayView", repro: "reproView", compare: "compareView" }[page]]());
 }
 function home() {
   return [heading("游戏 Agent / 项目", "项目工作台", "网页演示与本机 UE 试玩诊断"),
     section("columns region", ...projects.map(item => card(item.name ?? item.id, [
       el("p", item.error ?? (item.id === "escape" ? "UE 主关卡 · 分级提示和试玩诊断" : "网页演示 · 分级提示"), "muted"),
       !item.error ? actions(button("打开玩家提示", () => navigate("hints/" + item.id), true),
+        button("自动试玩", () => { autoProject = item.id; navigate("autoplay"); }),
         ...(item.id === "escape" ? [button("试玩会话", () => navigate("sessions"))] : [])) : el("p", "检查项目配置后刷新。"),
     ])))];
 }
@@ -662,4 +663,51 @@ function relatedPanel(data) {
     if (!rows.length) results.append(el("p", "没有匹配的已复验案例。"));
   }));
   return card("历史案例", [load, results], "同关卡、来源、规则版本和首要复核项 · 最多 5 条");
+}
+
+let autoProject = "escape", autoPersona = "strategist", autoRuns = 6, autoSeed = 42, autoReport;
+function autoplayView() {
+  const valid = projects.filter(item => !item.error);
+  if (!valid.some(item => item.id === autoProject)) autoProject = valid[0]?.id;
+  const labels = { strategist: "策略型 · 最短通关规划", novice: "新手型 · 随机合法操作", explorer: "探索型 · 优先未探索分支" };
+  const outcomes = { success: "成功", failed: "游戏失败", deadEnd: "无可用动作", stepLimit: "达到步数限制", incomplete: "搜索范围不足" };
+  const count = field("试玩次数（1–20）", autoRuns, 2);
+  count.input.type = "number"; count.input.min = 1; count.input.max = 20;
+  count.input.addEventListener("change", () => { autoRuns = Number(count.input.value); });
+  const seed = field("随机种子", autoSeed, 10);
+  seed.input.type = "number"; seed.input.min = 0; seed.input.max = 4294967295;
+  seed.input.addEventListener("change", () => { autoSeed = Number(seed.input.value); });
+  const start = button("开始自动试玩", () => work(async () => {
+    const route = routeRevision;
+    autoRuns = Number(count.input.value); autoSeed = Number(seed.input.value);
+    const result = await request("/" + autoProject + "/autoplay", { persona: autoPersona, runs: autoRuns, seed: autoSeed });
+    if (route !== routeRevision) return;
+    autoReport = result; render();
+  }), true);
+  start.disabled = !autoProject;
+  const nodes = [heading("开发者工作台 / 自动试玩", "自动试玩", "有限状态模拟 · 独立于玩家存档"),
+    card("试玩设置", [section("columns", selector("游戏", valid.map(item => [item.id, item.name]), autoProject, value => { autoProject = value; autoReport = null; render(); }),
+      selector("智能体策略", Object.entries(labels), autoPersona, value => { autoPersona = value; }), count.wrapper, seed.wrapper),
+      el("p", "智能体通过配置声明的合法动作推进游戏；策略型寻找最短成功路线，探索型跨场覆盖更多分支。"), actions(start)])];
+  if (!autoReport || autoReport.project !== autoProject) return nodes;
+  const r = autoReport;
+  const summary = [ ["试玩策略", labels[r.persona]], ["试玩场数", r.runs], ["随机种子", r.seed],
+    ["最短成功步数", r.shortestSuccess ?? "未发现"], ["状态覆盖", r.coverage.states + " / " + r.coverage.knownStates],
+    ["动作覆盖", r.coverage.transitions + " / " + r.coverage.knownTransitions], ["搜索完整性", r.coverage.complete ? "完整" : "达到搜索上限"] ];
+  for (const [key, value] of Object.entries(r.totals)) summary.push([outcomes[key], value]);
+  const download = button("下载 JSON 报告", () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(r, null, 2)], { type: "application/json" }));
+    const anchor = el("a"); anchor.href = url; anchor.download = r.project + "-autoplay.json"; anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  nodes.push(card("批次结果", [details(summary), el("p", "已访问且缺少一级提示的非终局状态：" + r.missingHints.length), actions(download)]));
+  for (const session of r.sessions) {
+    const disclosure = el("details");
+    disclosure.append(el("summary", "第 " + session.run + " 场 · " + outcomes[session.outcome] + " · " + session.steps.length + " 步"));
+    const trace = el("ol");
+    for (const step of session.steps) trace.append(el("li", step.action + " → " + JSON.stringify(step.after)));
+    disclosure.append(trace, el("p", "最终状态：" + JSON.stringify(session.finalState)));
+    nodes.push(card("试玩轨迹", [disclosure]));
+  }
+  return nodes;
 }

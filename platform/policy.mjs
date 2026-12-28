@@ -1,7 +1,7 @@
 import { matches } from "./projects.mjs";
 
-export function candidates(project, state, level, text = "", previous) {
-  const hints = project.hints.filter(h => h.enabled !== false && matches(state, h.when) &&
+export function candidates(project, state, level, text = "", previous, adaptive = false) {
+  const hints = project.hints.filter(h => h.enabled !== false && (adaptive || !h.adaptiveOnly) && matches(state, h.when) &&
     (previous ? h.level === level && h.topic === previous.topic : h.level <= level));
   const relevant = hints.filter(h => h.topic && text.toLowerCase().includes(h.topic.toLowerCase()));
   const preferred = relevant.length ? relevant : hints.filter(h => !h.topic);
@@ -21,7 +21,7 @@ export function compile(project) {
   const table = states.map(state => ({
     state, levels: [1,2,3].map(level => candidates(project, state, level)[0]?.id ?? null),
   }));
-  const hints = Object.fromEntries(project.hints.filter(h => h.enabled !== false)
+  const hints = Object.fromEntries(project.hints.filter(h => h.enabled !== false && !h.adaptiveOnly)
     .map(({id, level, text, refs}) => [id, { level, text, refs }]));
   return { schema: 1, project: project.id, version: project.version, digest: project.tag, hints, table };
 }

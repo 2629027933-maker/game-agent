@@ -1,7 +1,7 @@
 {
   "id": "cards",
   "name": "星火回合",
-  "version": 1,
+  "version": 2,
   "goal": "挡住第一回合的攻击，并在第二回合击败守卫。",
   "fields": {
     "phase": {
@@ -379,6 +379,121 @@
       "text": "打出余烬。",
       "refs": [
         "CARD-01"
+      ]
+    },
+    {
+      "id": "ready-risk",
+      "level": 1,
+      "when": {
+        "phase": "ready"
+      },
+      "text": "比较敌人即将造成的伤害和自己的生命，先评估下一回合能否存活。",
+      "refs": [
+        "CARD-01"
+      ],
+      "adaptiveOnly": true,
+      "keywords": [
+        "伤害",
+        "生命",
+        "风险"
+      ]
+    },
+    {
+      "id": "guarded-plan",
+      "level": 1,
+      "when": {
+        "phase": "guarded"
+      },
+      "text": "防御已经准备好，想想怎样让下一次攻击更有效。",
+      "refs": [
+        "CARD-01"
+      ],
+      "adaptiveOnly": true,
+      "keywords": [
+        "攻击",
+        "能量",
+        "计划"
+      ]
+    },
+    {
+      "id": "struck-risk",
+      "level": 1,
+      "when": {
+        "phase": "struck"
+      },
+      "text": "伤害已经造成，但别忘了检查自己的生存条件。",
+      "refs": [
+        "CARD-01"
+      ],
+      "adaptiveOnly": true,
+      "keywords": [
+        "生命",
+        "防御",
+        "风险"
+      ]
+    },
+    {
+      "id": "prepared-check",
+      "level": 1,
+      "when": {
+        "phase": "prepared"
+      },
+      "text": "核对目前的攻防资源与下一回合的时机。",
+      "refs": [
+        "CARD-01"
+      ],
+      "adaptiveOnly": true,
+      "keywords": [
+        "回合",
+        "资源"
+      ]
+    },
+    {
+      "id": "full-plan",
+      "level": 1,
+      "when": {
+        "phase": "second_full"
+      },
+      "text": "看看当前手牌里有哪些方式可以提升有效伤害。",
+      "refs": [
+        "CARD-01"
+      ],
+      "adaptiveOnly": true,
+      "keywords": [
+        "伤害",
+        "强化"
+      ]
+    },
+    {
+      "id": "weak-plan",
+      "level": 1,
+      "when": {
+        "phase": "second_weak"
+      },
+      "text": "把敌人的剩余生命与当前手牌能提供的输出做比较。",
+      "refs": [
+        "CARD-01"
+      ],
+      "adaptiveOnly": true,
+      "keywords": [
+        "生命",
+        "输出"
+      ]
+    },
+    {
+      "id": "focused-check",
+      "level": 1,
+      "when": {
+        "phase": "focused"
+      },
+      "text": "检查强化后的输出是否已经满足当前目标。",
+      "refs": [
+        "CARD-01"
+      ],
+      "adaptiveOnly": true,
+      "keywords": [
+        "强化",
+        "输出"
       ]
     }
   ],

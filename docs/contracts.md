@@ -47,3 +47,10 @@
 - 项目列表可返回 lobby 展示摘要。游戏状态的 lobby 包含匹配当前状态的 stage、finish 和可选 moves，供试玩界面渲染。缺少 lobby 的老项目仍可用。
 - POST /api/projects/{id}/player-action 使用该游戏的 token 和动作 ID，拒绝 developerOnly 动作。原 action 路径继续供本机调试。状态变化会让旧提示失效。
 - GET /covers/{id}.png 从项目的封面目录读取 PNG。封面 ID 遵循项目键名格式。
+
+## v0.7 自适应辅助与自动试玩
+
+- POST hint 可传 `adaptive: true`。仍要求 level 为 1、2 或 3（或 more=true），候选遵循状态、主题、剧透上限。`alternate: true` 可在已查看提示的同级合法候选中换一个方向。已查看提示的 trace.adaptive 返回选择依据 reason（state、intent、memory、alternate、empty）与 considered 候选 ID。
+- 配置 hints 新增可选 `adaptiveOnly`（仅供自适应浏览器提示使用）和 `keywords`（最多 12 个用于问题相关性排序的关键词）。原有引擎提示及离线表仍使用原候选。
+- GET state 与浏览器状态变更响应新增 memory 摘要。POST forget-memory 使用当前 token 清除本项目的记忆和提示草稿，保留试玩事件与世界状态。历史记忆从升级后的交互开始累计；配置变化会清除旧提示的个别评价，但保留累计统计。
+- POST autoplay 接收 persona（strategist、novice 或 explorer）、runs（1–20，默认 6）、seed（0–4294967295，默认 42）、maxSteps（1–60，默认 30）。无须玩家 token，因为它只计算独立模拟，不读取或改变玩家状态。返回批次统计、最短成功步数、覆盖率、缺少一级提示的非终局状态和逐步状态轨迹。失败结局来自游戏规则，deadEnd 表示没有可用动作，stepLimit 表示达到步数限制，incomplete 表示图搜索上限影响判断。相同配置和参数得到相同结果。

@@ -1,7 +1,7 @@
 {
   "id": "escape",
   "name": "雕像密室",
-  "version": 4,
+  "version": 5,
   "goal": "探索房间并打开出口。",
   "fields": {
     "statue": {
@@ -197,6 +197,42 @@
       "text": "找与雕像底座形状相符的锁槽。",
       "refs": [
         "ESC-01"
+      ]
+    },
+    {
+      "id": "observe-object",
+      "level": 1,
+      "when": {
+        "statue": "room",
+        "door": "closed"
+      },
+      "text": "从环境的可互动线索入手：观察哪些物件的形状与建筑机关不同。",
+      "refs": [
+        "ESC-01"
+      ],
+      "adaptiveOnly": true,
+      "keywords": [
+        "观察",
+        "找不到",
+        "物件"
+      ]
+    },
+    {
+      "id": "observe-shape",
+      "level": 1,
+      "when": {
+        "statue": "carried",
+        "door": "closed"
+      },
+      "text": "先比较手中物件和房间机关的轮廓，看看有没有相似之处。",
+      "refs": [
+        "ESC-01"
+      ],
+      "adaptiveOnly": true,
+      "keywords": [
+        "形状",
+        "轮廓",
+        "机关"
       ]
     }
   ],

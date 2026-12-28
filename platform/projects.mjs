@@ -46,6 +46,8 @@ export function validate(project, id) {
       } else {
         require((item.enabled === undefined || typeof item.enabled === "boolean") && [1, 2, 3].includes(item.level) && words(item.text) &&
           (item.topic === undefined || words(item.topic)) &&
+          (item.adaptiveOnly === undefined || typeof item.adaptiveOnly === "boolean") &&
+          (item.keywords === undefined || Array.isArray(item.keywords) && item.keywords.length <= 12 && item.keywords.every(word => words(word) && word.length <= 40)) &&
           Array.isArray(item.refs) && item.refs.length > 0 &&
           item.refs.every(ref => typeof ref === "string" && Object.hasOwn(project.evidence, ref)),
           "提示需要有效级别、正文和证据 ID");
