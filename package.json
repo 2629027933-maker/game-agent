@@ -1,0 +1,11 @@
+{
+  "name": "game-hint-agent-platform",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": { "start": "node platform/server.mjs", "test": "node --test", "hints": "node platform/compile-hints.mjs" },
+  "license": "MIT"
+}
+
+

@@ -1,0 +1,229 @@
+{
+  "id": "garden",
+  "name": "温室调度",
+  "version": 3,
+  "goal": "收集雨水，恢复幼苗灌溉。",
+  "fields": {
+    "tank": {
+      "label": "水箱",
+      "initial": "empty",
+      "values": {
+        "empty": "空",
+        "full": "有水"
+      }
+    },
+    "valve": {
+      "label": "灌溉阀",
+      "initial": "closed",
+      "values": {
+        "closed": "关闭",
+        "open": "开启"
+      }
+    },
+    "plant": {
+      "label": "幼苗",
+      "initial": "dry",
+      "values": {
+        "dry": "缺水",
+        "healthy": "已浇灌"
+      }
+    }
+  },
+  "evidence": {
+    "G-01": {
+      "status": "verified",
+      "text": "水箱先蓄水，再打开灌溉阀。阀打开后可向苗床供水。"
+    }
+  },
+  "actions": [
+    {
+      "id": "collect",
+      "label": "收集雨水",
+      "when": {
+        "tank": "empty"
+      },
+      "set": {
+        "tank": "full"
+      }
+    },
+    {
+      "id": "valve",
+      "label": "打开灌溉阀",
+      "when": {
+        "tank": "full",
+        "valve": "closed"
+      },
+      "set": {
+        "valve": "open"
+      }
+    },
+    {
+      "id": "water",
+      "label": "浇灌苗床",
+      "when": {
+        "tank": "full",
+        "valve": "open",
+        "plant": "dry"
+      },
+      "set": {
+        "plant": "healthy"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "id": "look",
+      "level": 1,
+      "when": {
+        "tank": "empty"
+      },
+      "text": "先检查灌溉设施缺少哪种资源。",
+      "refs": [
+        "G-01"
+      ]
+    },
+    {
+      "id": "water-source",
+      "level": 2,
+      "when": {
+        "tank": "empty"
+      },
+      "text": "检查能补充水箱的雨水收集设施。",
+      "refs": [
+        "G-01"
+      ]
+    },
+    {
+      "id": "collect",
+      "level": 3,
+      "when": {
+        "tank": "empty"
+      },
+      "text": "先收集雨水补满水箱。",
+      "refs": [
+        "G-01"
+      ]
+    },
+    {
+      "id": "valve",
+      "level": 1,
+      "when": {
+        "tank": "full",
+        "valve": "closed"
+      },
+      "text": "水箱已有水。检查控制水流的部件。",
+      "refs": [
+        "G-01"
+      ]
+    },
+    {
+      "id": "trace-flow",
+      "level": 2,
+      "when": {
+        "tank": "full",
+        "valve": "closed"
+      },
+      "text": "从水箱沿着管路找控制水流的阀门。",
+      "refs": [
+        "G-01"
+      ]
+    },
+    {
+      "id": "open",
+      "level": 3,
+      "when": {
+        "tank": "full",
+        "valve": "closed"
+      },
+      "text": "打开灌溉阀。",
+      "refs": [
+        "G-01"
+      ]
+    },
+    {
+      "id": "water",
+      "level": 1,
+      "when": {
+        "valve": "open",
+        "plant": "dry"
+      },
+      "text": "灌溉系统已就绪，看看还有哪一部分需要照料。",
+      "refs": [
+        "G-01"
+      ]
+    },
+    {
+      "id": "plant-bed",
+      "level": 2,
+      "when": {
+        "valve": "open",
+        "plant": "dry"
+      },
+      "text": "水已经可以从开启的阀门流到苗床。",
+      "refs": [
+        "G-01"
+      ]
+    },
+    {
+      "id": "water-bed",
+      "level": 3,
+      "when": {
+        "valve": "open",
+        "plant": "dry"
+      },
+      "text": "使用「浇灌苗床」给幼苗供水。",
+      "refs": [
+        "G-01"
+      ]
+    }
+  ],
+  "lobby": {
+    "order": 20,
+    "kind": "轻度经营",
+    "format": "网页试玩",
+    "theme": "garden",
+    "duration": "约 1 分钟",
+    "description": "收集雨水、控制阀门，让干渴的幼苗恢复生机。",
+    "finish": [
+      {
+        "when": {
+          "plant": "healthy"
+        },
+        "status": "success",
+        "text": "温室恢复灌溉，幼苗已经获得水分。"
+      }
+    ],
+    "phases": [
+      {
+        "when": {
+          "tank": "empty"
+        },
+        "title": "恢复供水",
+        "detail": "温室目前缺少灌溉用水。"
+      },
+      {
+        "when": {
+          "tank": "full",
+          "valve": "closed"
+        },
+        "title": "疏通水路",
+        "detail": "水箱已经蓄满。"
+      },
+      {
+        "when": {
+          "valve": "open",
+          "plant": "dry"
+        },
+        "title": "照料苗床",
+        "detail": "水路现在已经可以使用。"
+      },
+      {
+        "when": {
+          "plant": "healthy"
+        },
+        "title": "灌溉完成",
+        "detail": "幼苗已获得水分。"
+      }
+    ]
+  }
+}

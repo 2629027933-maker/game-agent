@@ -1,0 +1,253 @@
+{
+  "id": "escape",
+  "name": "雕像密室",
+  "version": 4,
+  "goal": "探索房间并打开出口。",
+  "fields": {
+    "statue": {
+      "label": "雕像",
+      "initial": "room",
+      "values": {
+        "room": "在房间",
+        "carried": "已拾取",
+        "slot": "已入槽"
+      }
+    },
+    "door": {
+      "label": "门",
+      "initial": "closed",
+      "values": {
+        "closed": "关闭",
+        "open": "开启"
+      }
+    },
+    "plate": {
+      "label": "压力板",
+      "initial": "unknown",
+      "values": {
+        "unknown": "尚未观察",
+        "triggered": "本轮已触发"
+      }
+    }
+  },
+  "evidence": {
+    "ESC-01": {
+      "status": "verified",
+      "text": "编辑器测试记录确认，雕像可拾取，并可放入匹配锁槽。"
+    },
+    "ESC-02": {
+      "status": "uncertain",
+      "text": "旧测试曾出现雕像已入槽、门仍关闭。重插能否恢复尚待复测。"
+    },
+    "ESC-03": {
+      "status": "uncertain",
+      "text": "压力板在 Windows 打包版的表现仍待复测。"
+    }
+  },
+  "actions": [
+    {
+      "id": "pick",
+      "label": "拾取雕像",
+      "when": {
+        "statue": "room"
+      },
+      "set": {
+        "statue": "carried"
+      }
+    },
+    {
+      "id": "insert",
+      "label": "放入匹配锁槽",
+      "when": {
+        "statue": "carried"
+      },
+      "set": {
+        "statue": "slot",
+        "door": "open"
+      }
+    },
+    {
+      "id": "fault",
+      "label": "模拟入槽但门卡住",
+      "when": {
+        "statue": "carried"
+      },
+      "set": {
+        "statue": "slot",
+        "door": "closed"
+      },
+      "developerOnly": true
+    },
+    {
+      "id": "plate",
+      "label": "触发压力板",
+      "when": {
+        "plate": "unknown"
+      },
+      "set": {
+        "plate": "triggered"
+      },
+      "developerOnly": true
+    }
+  ],
+  "hints": [
+    {
+      "id": "look",
+      "level": 1,
+      "when": {
+        "statue": "room",
+        "door": "closed"
+      },
+      "text": "找找房间里可以移动的物件。",
+      "refs": [
+        "ESC-01"
+      ]
+    },
+    {
+      "id": "take",
+      "level": 3,
+      "when": {
+        "statue": "room",
+        "door": "closed"
+      },
+      "text": "先捡起雕像，再寻找形状匹配的锁槽。",
+      "refs": [
+        "ESC-01"
+      ]
+    },
+    {
+      "id": "match",
+      "level": 1,
+      "when": {
+        "statue": "carried",
+        "door": "closed"
+      },
+      "text": "观察哪个机关的形状与你拾取的物件相符。",
+      "refs": [
+        "ESC-01"
+      ]
+    },
+    {
+      "id": "insert",
+      "level": 3,
+      "when": {
+        "statue": "carried",
+        "door": "closed"
+      },
+      "text": "对准匹配锁槽，把雕像放进去。",
+      "refs": [
+        "ESC-01"
+      ]
+    },
+    {
+      "id": "fault",
+      "level": 1,
+      "when": {
+        "statue": "slot",
+        "door": "closed"
+      },
+      "text": "雕像已放好，请观察出口门的变化。",
+      "refs": [
+        "ESC-02"
+      ]
+    },
+    {
+      "id": "plate",
+      "level": 1,
+      "topic": "压力板",
+      "when": {
+        "door": "closed"
+      },
+      "text": "压力板是独立机关，打包版的实际效果仍待复测。",
+      "refs": [
+        "ESC-03"
+      ],
+      "enabled": false
+    },
+    {
+      "id": "done",
+      "level": 1,
+      "when": {
+        "door": "open"
+      },
+      "text": "门已打开，可以前往出口。",
+      "refs": [
+        "ESC-01"
+      ]
+    },
+    {
+      "id": "find-statue",
+      "level": 2,
+      "when": {
+        "statue": "room",
+        "door": "closed"
+      },
+      "text": "留意可拾取的雕像。它的形状与房间里的一个机关相配。",
+      "refs": [
+        "ESC-01"
+      ]
+    },
+    {
+      "id": "find-slot",
+      "level": 2,
+      "when": {
+        "statue": "carried",
+        "door": "closed"
+      },
+      "text": "找与雕像底座形状相符的锁槽。",
+      "refs": [
+        "ESC-01"
+      ]
+    }
+  ],
+  "lobby": {
+    "order": 10,
+    "kind": "解谜探索",
+    "format": "网页试玩 · 有独立 UE 版",
+    "theme": "escape",
+    "duration": "约 2 分钟",
+    "description": "在石室里寻找雕像，辨认锁槽，打开出口门。",
+    "finish": [
+      {
+        "when": {
+          "door": "open"
+        },
+        "status": "success",
+        "text": "出口门已打开，密室挑战完成。"
+      }
+    ],
+    "phases": [
+      {
+        "when": {
+          "statue": "room",
+          "door": "closed"
+        },
+        "title": "探索密室",
+        "detail": "出口关闭。观察可以移动的物件。"
+      },
+      {
+        "when": {
+          "statue": "carried",
+          "door": "closed"
+        },
+        "title": "寻找匹配的机关",
+        "detail": "你已经拿到雕像。"
+      },
+      {
+        "when": {
+          "statue": "slot",
+          "door": "closed"
+        },
+        "title": "观察出口门",
+        "detail": "雕像已在锁槽中。"
+      },
+      {
+        "when": {
+          "door": "open"
+        },
+        "title": "出口已开启",
+        "detail": "机关已完成。"
+      }
+    ]
+  }
+}

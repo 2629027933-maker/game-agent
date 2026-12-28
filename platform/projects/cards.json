@@ -1,0 +1,782 @@
+{
+  "id": "cards",
+  "name": "星火回合",
+  "version": 1,
+  "goal": "挡住第一回合的攻击，并在第二回合击败守卫。",
+  "fields": {
+    "phase": {
+      "label": "对局状态",
+      "initial": "ready",
+      "values": {
+        "ready": "第一回合 · 敌方蓄力",
+        "guarded": "第一回合 · 已架盾",
+        "struck": "第一回合 · 已削弱敌方",
+        "prepared": "第一回合 · 攻守就绪",
+        "second_full": "第二回合 · 敌方满血",
+        "second_weak": "第二回合 · 敌方虚弱",
+        "focused": "第二回合 · 已完成聚能",
+        "won": "挑战完成",
+        "lost": "挑战失败",
+        "lost-ember": "挑战失败"
+      }
+    }
+  },
+  "evidence": {
+    "CARD-01": {
+      "status": "verified",
+      "text": "玩家生命 4。第一回合末守卫攻击 5。壁垒提供护盾 5，火花伤害 3。第二回合敌人蓄力。余烬基础伤害 5，聚能追加 3。未能击败守卫则挑战失败。"
+    }
+  },
+  "actions": [
+    {
+      "id": "guard-ready",
+      "label": "打出「壁垒」",
+      "when": {
+        "phase": "ready"
+      },
+      "set": {
+        "phase": "guarded"
+      }
+    },
+    {
+      "id": "guard-struck",
+      "label": "打出「壁垒」",
+      "when": {
+        "phase": "struck"
+      },
+      "set": {
+        "phase": "prepared"
+      }
+    },
+    {
+      "id": "spark-ready",
+      "label": "打出「火花」",
+      "when": {
+        "phase": "ready"
+      },
+      "set": {
+        "phase": "struck"
+      }
+    },
+    {
+      "id": "spark-guarded",
+      "label": "打出「火花」",
+      "when": {
+        "phase": "guarded"
+      },
+      "set": {
+        "phase": "prepared"
+      }
+    },
+    {
+      "id": "end-ready",
+      "label": "结束回合",
+      "when": {
+        "phase": "ready"
+      },
+      "set": {
+        "phase": "lost"
+      }
+    },
+    {
+      "id": "end-struck",
+      "label": "结束回合",
+      "when": {
+        "phase": "struck"
+      },
+      "set": {
+        "phase": "lost"
+      }
+    },
+    {
+      "id": "end-guarded",
+      "label": "结束回合",
+      "when": {
+        "phase": "guarded"
+      },
+      "set": {
+        "phase": "second_full"
+      }
+    },
+    {
+      "id": "end-prepared",
+      "label": "结束回合",
+      "when": {
+        "phase": "prepared"
+      },
+      "set": {
+        "phase": "second_weak"
+      }
+    },
+    {
+      "id": "focus-second-full",
+      "label": "打出「聚能」",
+      "when": {
+        "phase": "second_full"
+      },
+      "set": {
+        "phase": "focused"
+      }
+    },
+    {
+      "id": "ember-second-weak",
+      "label": "打出「余烬」",
+      "when": {
+        "phase": "second_weak"
+      },
+      "set": {
+        "phase": "won"
+      }
+    },
+    {
+      "id": "ember-focused",
+      "label": "打出「余烬」",
+      "when": {
+        "phase": "focused"
+      },
+      "set": {
+        "phase": "won"
+      }
+    },
+    {
+      "id": "ember-second-full",
+      "label": "打出「余烬」",
+      "when": {
+        "phase": "second_full"
+      },
+      "set": {
+        "phase": "lost-ember"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "id": "ready-1",
+      "level": 1,
+      "when": {
+        "phase": "ready"
+      },
+      "text": "留意敌方下一步的行动。想赢下这场对局，必须先活过它。",
+      "refs": [
+        "CARD-01"
+      ]
+    },
+    {
+      "id": "ready-2",
+      "level": 2,
+      "when": {
+        "phase": "ready"
+      },
+      "text": "敌人回合结束会造成 5 点伤害，你只有 4 点生命。考虑能抵挡这次伤害的牌。",
+      "refs": [
+        "CARD-01"
+      ]
+    },
+    {
+      "id": "ready-3",
+      "level": 3,
+      "when": {
+        "phase": "ready"
+      },
+      "text": "先打出壁垒抵挡 5 伤害，再用剩余能量打出火花削弱敌人，最后结束回合。",
+      "refs": [
+        "CARD-01"
+      ]
+    },
+    {
+      "id": "guarded-1",
+      "level": 1,
+      "when": {
+        "phase": "guarded"
+      },
+      "text": "你已挡住下一次攻击。剩余的能量可以为下一回合创造机会。",
+      "refs": [
+        "CARD-01"
+      ]
+    },
+    {
+      "id": "guarded-2",
+      "level": 2,
+      "when": {
+        "phase": "guarded"
+      },
+      "text": "火花能把敌人生命从 8 降到 5，下一回合的余烬刚好足够。",
+      "refs": [
+        "CARD-01"
+      ]
+    },
+    {
+      "id": "guarded-3",
+      "level": 3,
+      "when": {
+        "phase": "guarded"
+      },
+      "text": "打出火花，再结束回合。",
+      "refs": [
+        "CARD-01"
+      ]
+    },
+    {
+      "id": "struck-1",
+      "level": 1,
+      "when": {
+        "phase": "struck"
+      },
+      "text": "敌方已经变弱，但它本回合的攻势依然有效。",
+      "refs": [
+        "CARD-01"
+      ]
+    },
+    {
+      "id": "struck-2",
+      "level": 2,
+      "when": {
+        "phase": "struck"
+      },
+      "text": "现在还有足够能量生成 5 点护盾。",
+      "refs": [
+        "CARD-01"
+      ]
+    },
+    {
+      "id": "struck-3",
+      "level": 3,
+      "when": {
+        "phase": "struck"
+      },
+      "text": "先打出壁垒，再结束回合。",
+      "refs": [
+        "CARD-01"
+      ]
+    },
+    {
+      "id": "prepared-1",
+      "level": 1,
+      "when": {
+        "phase": "prepared"
+      },
+      "text": "攻守准备已经完成。",
+      "refs": [
+        "CARD-01"
+      ]
+    },
+    {
+      "id": "prepared-2",
+      "level": 2,
+      "when": {
+        "phase": "prepared"
+      },
+      "text": "你已具备跨过敌方回合的条件。",
+      "refs": [
+        "CARD-01"
+      ]
+    },
+    {
+      "id": "prepared-3",
+      "level": 3,
+      "when": {
+        "phase": "prepared"
+      },
+      "text": "结束回合。",
+      "refs": [
+        "CARD-01"
+      ]
+    },
+    {
+      "id": "second-full-1",
+      "level": 1,
+      "when": {
+        "phase": "second_full"
+      },
+      "text": "敌方血量高于手中攻击牌的基础伤害。",
+      "refs": [
+        "CARD-01"
+      ]
+    },
+    {
+      "id": "second-full-2",
+      "level": 2,
+      "when": {
+        "phase": "second_full"
+      },
+      "text": "有一张牌能为这次攻击增加 3 点伤害。",
+      "refs": [
+        "CARD-01"
+      ]
+    },
+    {
+      "id": "second-full-3",
+      "level": 3,
+      "when": {
+        "phase": "second_full"
+      },
+      "text": "先打出聚能，再打出余烬。",
+      "refs": [
+        "CARD-01"
+      ]
+    },
+    {
+      "id": "second-weak-1",
+      "level": 1,
+      "when": {
+        "phase": "second_weak"
+      },
+      "text": "比较对方剩余生命和你手中的伤害。",
+      "refs": [
+        "CARD-01"
+      ]
+    },
+    {
+      "id": "second-weak-2",
+      "level": 2,
+      "when": {
+        "phase": "second_weak"
+      },
+      "text": "敌方剩 5 点生命，余烬的伤害刚好足够。",
+      "refs": [
+        "CARD-01"
+      ]
+    },
+    {
+      "id": "second-weak-3",
+      "level": 3,
+      "when": {
+        "phase": "second_weak"
+      },
+      "text": "直接打出余烬。",
+      "refs": [
+        "CARD-01"
+      ]
+    },
+    {
+      "id": "focused-1",
+      "level": 1,
+      "when": {
+        "phase": "focused"
+      },
+      "text": "聚能已生效，留意刚才强化的攻击。",
+      "refs": [
+        "CARD-01"
+      ]
+    },
+    {
+      "id": "focused-2",
+      "level": 2,
+      "when": {
+        "phase": "focused"
+      },
+      "text": "强化后，余烬的伤害已经足够。",
+      "refs": [
+        "CARD-01"
+      ]
+    },
+    {
+      "id": "focused-3",
+      "level": 3,
+      "when": {
+        "phase": "focused"
+      },
+      "text": "打出余烬。",
+      "refs": [
+        "CARD-01"
+      ]
+    }
+  ],
+  "lobby": {
+    "order": 30,
+    "kind": "回合策略",
+    "format": "网页试玩",
+    "theme": "cards",
+    "duration": "约 2 分钟",
+    "description": "两回合卡牌挑战。用有限的能量做出攻防取舍。",
+    "finish": [
+      {
+        "when": {
+          "phase": "won"
+        },
+        "status": "success",
+        "text": "守卫被击败。试试另一种攻防顺序。"
+      },
+      {
+        "when": {
+          "phase": "lost"
+        },
+        "status": "failed",
+        "text": "没有挡住守卫的攻击。重开后，先观察敌方意图。"
+      },
+      {
+        "when": {
+          "phase": "lost-ember"
+        },
+        "status": "failed",
+        "text": "余烬伤害不足，守卫剩下 3 点生命。重开后可尝试提前削弱或先聚能。"
+      }
+    ],
+    "phases": [
+      {
+        "when": {
+          "phase": "ready"
+        },
+        "title": "第一回合 · 敌方蓄力",
+        "detail": "守卫意图 · 回合结束后造成 5 点伤害",
+        "stats": [
+          [
+            "回合",
+            "1 / 2"
+          ],
+          [
+            "能量",
+            "3"
+          ],
+          [
+            "守卫生命",
+            "8"
+          ],
+          [
+            "护盾",
+            "0"
+          ],
+          [
+            "玩家生命",
+            "4"
+          ]
+        ]
+      },
+      {
+        "when": {
+          "phase": "guarded"
+        },
+        "title": "第一回合 · 已架盾",
+        "detail": "守卫意图 · 回合结束后造成 5 点伤害",
+        "stats": [
+          [
+            "回合",
+            "1 / 2"
+          ],
+          [
+            "能量",
+            "2"
+          ],
+          [
+            "守卫生命",
+            "8"
+          ],
+          [
+            "护盾",
+            "5"
+          ],
+          [
+            "玩家生命",
+            "4"
+          ]
+        ]
+      },
+      {
+        "when": {
+          "phase": "struck"
+        },
+        "title": "第一回合 · 已削弱敌方",
+        "detail": "守卫意图 · 回合结束后造成 5 点伤害",
+        "stats": [
+          [
+            "回合",
+            "1 / 2"
+          ],
+          [
+            "能量",
+            "2"
+          ],
+          [
+            "守卫生命",
+            "5"
+          ],
+          [
+            "护盾",
+            "0"
+          ],
+          [
+            "玩家生命",
+            "4"
+          ]
+        ]
+      },
+      {
+        "when": {
+          "phase": "prepared"
+        },
+        "title": "第一回合 · 攻守就绪",
+        "detail": "守卫意图 · 回合结束后造成 5 点伤害",
+        "stats": [
+          [
+            "回合",
+            "1 / 2"
+          ],
+          [
+            "能量",
+            "1"
+          ],
+          [
+            "守卫生命",
+            "5"
+          ],
+          [
+            "护盾",
+            "5"
+          ],
+          [
+            "玩家生命",
+            "4"
+          ]
+        ]
+      },
+      {
+        "when": {
+          "phase": "second_full"
+        },
+        "title": "第二回合 · 敌方满血",
+        "detail": "守卫意图 · 蓄力，等你的最后一击",
+        "stats": [
+          [
+            "回合",
+            "2 / 2"
+          ],
+          [
+            "能量",
+            "3"
+          ],
+          [
+            "守卫生命",
+            "8"
+          ],
+          [
+            "护盾",
+            "0"
+          ],
+          [
+            "玩家生命",
+            "4"
+          ]
+        ]
+      },
+      {
+        "when": {
+          "phase": "second_weak"
+        },
+        "title": "第二回合 · 敌方虚弱",
+        "detail": "守卫意图 · 蓄力，等你的最后一击",
+        "stats": [
+          [
+            "回合",
+            "2 / 2"
+          ],
+          [
+            "能量",
+            "3"
+          ],
+          [
+            "守卫生命",
+            "5"
+          ],
+          [
+            "护盾",
+            "0"
+          ],
+          [
+            "玩家生命",
+            "4"
+          ]
+        ]
+      },
+      {
+        "when": {
+          "phase": "focused"
+        },
+        "title": "第二回合 · 已完成聚能",
+        "detail": "守卫意图 · 蓄力，等你的最后一击",
+        "stats": [
+          [
+            "回合",
+            "2 / 2"
+          ],
+          [
+            "能量",
+            "2"
+          ],
+          [
+            "守卫生命",
+            "8"
+          ],
+          [
+            "护盾",
+            "0"
+          ],
+          [
+            "玩家生命",
+            "4"
+          ]
+        ]
+      },
+      {
+        "when": {
+          "phase": "won"
+        },
+        "title": "挑战完成",
+        "detail": "守卫意图 · 蓄力，等你的最后一击",
+        "stats": [
+          [
+            "回合",
+            "2 / 2"
+          ],
+          [
+            "能量",
+            "0"
+          ],
+          [
+            "守卫生命",
+            "0"
+          ],
+          [
+            "护盾",
+            "0"
+          ],
+          [
+            "玩家生命",
+            "4"
+          ]
+        ]
+      },
+      {
+        "when": {
+          "phase": "lost"
+        },
+        "title": "挑战失败",
+        "detail": "守卫意图 · 蓄力，等你的最后一击",
+        "stats": [
+          [
+            "回合",
+            "2 / 2"
+          ],
+          [
+            "能量",
+            "0"
+          ],
+          [
+            "守卫生命",
+            "8"
+          ],
+          [
+            "护盾",
+            "0"
+          ],
+          [
+            "玩家生命",
+            "0"
+          ]
+        ]
+      },
+      {
+        "when": {
+          "phase": "lost-ember"
+        },
+        "title": "挑战失败",
+        "detail": "守卫意图 · 蓄力，等你的最后一击",
+        "stats": [
+          [
+            "回合",
+            "2 / 2"
+          ],
+          [
+            "能量",
+            "1"
+          ],
+          [
+            "守卫生命",
+            "3"
+          ],
+          [
+            "护盾",
+            "0"
+          ],
+          [
+            "玩家生命",
+            "4"
+          ]
+        ]
+      }
+    ],
+    "moves": {
+      "guard-ready": {
+        "title": "壁垒",
+        "detail": "获得 5 点护盾",
+        "cost": "1",
+        "symbol": "shield"
+      },
+      "guard-struck": {
+        "title": "壁垒",
+        "detail": "获得 5 点护盾",
+        "cost": "1",
+        "symbol": "shield"
+      },
+      "spark-ready": {
+        "title": "火花",
+        "detail": "造成 3 点伤害",
+        "cost": "1",
+        "symbol": "spark"
+      },
+      "spark-guarded": {
+        "title": "火花",
+        "detail": "造成 3 点伤害",
+        "cost": "1",
+        "symbol": "spark"
+      },
+      "end-ready": {
+        "title": "结束回合",
+        "detail": "结算敌方行动",
+        "cost": "0",
+        "symbol": "end"
+      },
+      "end-struck": {
+        "title": "结束回合",
+        "detail": "结算敌方行动",
+        "cost": "0",
+        "symbol": "end"
+      },
+      "end-guarded": {
+        "title": "结束回合",
+        "detail": "结算敌方行动",
+        "cost": "0",
+        "symbol": "end"
+      },
+      "end-prepared": {
+        "title": "结束回合",
+        "detail": "结算敌方行动",
+        "cost": "0",
+        "symbol": "end"
+      },
+      "focus-second-full": {
+        "title": "聚能",
+        "detail": "让余烬追加 3 点伤害",
+        "cost": "1",
+        "symbol": "focus"
+      },
+      "ember-second-weak": {
+        "title": "余烬",
+        "detail": "造成 5 点伤害，聚能后为 8 点",
+        "cost": "2",
+        "symbol": "ember"
+      },
+      "ember-focused": {
+        "title": "余烬",
+        "detail": "造成 5 点伤害，聚能后为 8 点",
+        "cost": "2",
+        "symbol": "ember"
+      },
+      "ember-second-full": {
+        "title": "余烬",
+        "detail": "造成 5 点伤害，聚能后为 8 点",
+        "cost": "2",
+        "symbol": "ember"
+      }
+    }
+  }
+}
